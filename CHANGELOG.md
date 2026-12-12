@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-12 — Find That Plant
+- **Search box on All plants.** Type part of a name or a type ("lip", "pothos", "calathea") and the list narrows as you type; several words all have to match, in any order. It works alongside the All / Alive / Resting filter and the sort buttons, and the ✕ clears it. No match shows "No plants match …"
+
 ## 2026-11-03 — Calendar Tucked Away
 - **The Watering Calendar now starts closed** on the plant page. Tap its header to open it
 

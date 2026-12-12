@@ -643,6 +643,7 @@ function sortPlants(plants, mode) {
 function AllPlantsList({ plants, onSelect, onWater, now }) {
   const [sortMode, setSortMode] = useState('date');
   const [statusFilter, setStatusFilter] = useState('alive');
+  const [query, setQuery] = useState('');
 
   if (plants.length === 0) {
     return (
@@ -660,10 +661,39 @@ function AllPlantsList({ plants, onSelect, onWater, now }) {
         ? p.status === 'dead'
         : p.status !== 'dead'
   );
-  const sorted = sortPlants(visible, sortMode);
+  // Name or type, any order of words: "pothos gold", "lip", "calathea".
+  const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const matched = terms.length
+    ? visible.filter((p) => {
+        const hay = `${p.name} ${p.type || ''}`.toLowerCase();
+        return terms.every((t) => hay.includes(t));
+      })
+    : visible;
+  const sorted = sortPlants(matched, sortMode);
 
   return (
     <div className="all-plants">
+      <div className="plant-search">
+        <span className="plant-search-icon" aria-hidden="true">🔍</span>
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search"
+          aria-label="Search plants by name or type"
+          enterKeyHint="search"
+          autoComplete="off"
+        />
+        {query && (
+          <button
+            className="plant-search-clear"
+            onClick={() => setQuery('')}
+            aria-label="Clear search"
+          >
+            ✕
+          </button>
+        )}
+      </div>
       <div className="sort-bar status-filter">
         {STATUS_FILTERS.map(([k, l]) => (
           <button
@@ -688,7 +718,9 @@ function AllPlantsList({ plants, onSelect, onWater, now }) {
       </div>
       {sorted.length === 0 ? (
         <div className="ledger-empty">
-          {statusFilter === 'resting'
+          {terms.length
+            ? `No plants match “${query.trim()}”.`
+            : statusFilter === 'resting'
             ? 'The graveyard is empty. 🌿'
             : 'No living plants here.'}
         </div>
