@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-22 — Safe Keeping
+- **Storage protection.** The app now asks the browser to keep its data for good instead of treating it as clearable. Settings shows whether the browser agreed
+- **Backup reminder** at the top of Tend once your last full backup is 14 days old. **Back up** saves everything, photos included; ✕ hides it for 3 days. Settings shows the date of the last backup
+- **Safer import.** A restore now happens all at once, so a bad file or a failure partway leaves your current data alone
+
 ## 2026-12-12 — Find That Plant
 - **Search box on All plants.** Type part of a name or a type ("lip", "pothos", "calathea") and the list narrows as you type; several words all have to match, in any order. It works alongside the All / Alive / Resting filter and the sort buttons, and the ✕ clears it. No match shows "No plants match …"
 

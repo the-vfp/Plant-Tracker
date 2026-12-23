@@ -8,6 +8,7 @@ import SnoozeSheet from './SnoozeSheet.jsx';
 import { HELP_URL } from './HeaderActions.jsx';
 import { useNow } from '../useNow.js';
 import { calendarDaysBetween } from '../careStats.js';
+import { backupDue, exportBackup, lastBackup, remindLater } from '../backup.js';
 
 const WEEKDAY = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];const MONTH_ABBR = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
@@ -270,6 +271,7 @@ export default function Home({ tab, onTab: setTab, onSelect, onAdd, onSettings }
       <div className="ledger-content">
         {tab === 'tend' && (
           <>
+            <BackupReminder now={now} />
             <TendList
               groups={tendGroups}
               onLog={logTask}
@@ -301,6 +303,34 @@ export default function Home({ tab, onTab: setTab, onSelect, onAdd, onSettings }
           onClose={() => setSheet(null)}
         />
       )}
+    </div>
+  );
+}
+
+function BackupReminder({ now }) {
+  const [busy, setBusy] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  if (hidden || !backupDue(now)) return null;
+
+  const last = lastBackup();
+  const save = async () => {
+    setBusy(true);
+    try {
+      await exportBackup(true);
+      setHidden(true);
+    } catch {
+      alert('Backup failed. Nothing was changed.');
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="backup-row">
+      <span className="backup-text">
+        {last ? `Last backup ${calendarDaysBetween(last, now)} days ago` : 'No backup yet'}
+      </span>
+      <button className="backup-save" onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Back up'}</button>
+      <button className="backup-later" onClick={() => { remindLater(); setHidden(true); }} aria-label="Remind me later">✕</button>
     </div>
   );
 }

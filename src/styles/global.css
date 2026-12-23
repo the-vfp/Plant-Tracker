@@ -563,6 +563,28 @@ input {
 }
 .snoozed-wake:active { transform: scale(0.94); }
 
+/* Backup reminder, top of Tend once a backup is two weeks old */
+.backup-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 8px 8px 8px 14px;
+  background: var(--water);
+  border-radius: var(--radius);
+}
+.backup-text { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; }
+.backup-save {
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+.backup-save:disabled { opacity: 0.6; }
+.backup-later { width: 32px; height: 32px; font-size: 13px; color: var(--text-muted); }
+
 /* Snooze sheet — bottom sheet from holding a Tend ✓ */
 .sheet-overlay {
   position: fixed;
