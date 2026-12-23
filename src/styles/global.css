@@ -409,6 +409,59 @@ input {
   font-style: italic;
 }
 
+/* Month ahead */
+.ahead-toggle {
+  padding: 5px 14px;
+  border: 2px solid var(--card-edge);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+.month-ahead { margin-top: 12px; }
+.month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+}
+.month-nav button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--pot-fill);
+  font-size: 18px;
+  font-weight: 800;
+}
+.month-nav button:disabled { opacity: 0.35; }
+.month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.month-day {
+  height: 50px;
+  padding: 5px 0;
+  border-radius: 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.month-day.past { color: var(--text-faint); }
+.month-day.few { background: var(--pot-fill); }
+.month-day.some { background: #C3E3B2; color: var(--cactus); }
+.month-day.many { background: var(--leaf); color: var(--leaf-ink); }
+.month-day.today { box-shadow: 0 0 0 2px var(--ink) inset; }
+.month-day.selected { outline: 2.5px solid var(--terracotta); outline-offset: 1px; }
+.month-due { display: flex; align-items: center; gap: 2px; line-height: 1.2; }
+.month-due b { font-family: 'Fredoka', sans-serif; font-size: 16px; font-weight: 700; color: var(--ink); }
+.month-due i { font-style: normal; font-size: 11px; }
+.month-other { margin-top: 12px; }
+
 /* Tabs */
 .ledger-tabs {
   display: flex;
@@ -562,6 +615,28 @@ input {
   color: var(--text-muted);
 }
 .snoozed-wake:active { transform: scale(0.94); }
+
+/* Backup reminder, top of Tend once a backup is two weeks old */
+.backup-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 8px 8px 8px 14px;
+  background: var(--water);
+  border-radius: var(--radius);
+}
+.backup-text { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; }
+.backup-save {
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+.backup-save:disabled { opacity: 0.6; }
+.backup-later { width: 32px; height: 32px; font-size: 13px; color: var(--text-muted); }
 
 /* Snooze sheet — bottom sheet from holding a Tend ✓ */
 .sheet-overlay {
@@ -1098,6 +1173,49 @@ input {
   margin-bottom: 2px;
 }
 
+/* All plants search */
+.plant-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 10px;
+  padding: 0 6px 0 14px;
+  background: var(--surface);
+  border: 2px solid var(--card-edge);
+  border-radius: 999px;
+  transition: border-color 0.15s;
+}
+.plant-search:focus-within {
+  border-color: var(--ink);
+}
+.plant-search-icon {
+  font-size: 13px;
+  opacity: 0.7;
+}
+.plant-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+  background: none;
+  font-size: 16px; /* 16px stops iOS zooming on focus */
+  font-weight: 600;
+  color: var(--ink);
+}
+.plant-search input::placeholder {
+  color: var(--text-muted);
+}
+.plant-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+.plant-search-clear {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
 /* === FAB (ADD BUTTON) === */
 .fab {
   position: fixed;
@@ -1327,6 +1445,51 @@ input {
   transition: color 0.15s;
 }
 .delete-note-btn:hover { color: var(--danger); }
+
+/* Location, pot size and soil on the plant page */
+.plant-setup dd { flex: 1; text-align: right; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.plant-setup .sched-label { flex: none; }
+
+/* Log / Care tabs and the care guide */
+.detail-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.detail-tabs button {
+  flex: 1;
+  padding: 10px;
+  border-radius: 999px;
+  border: 2.5px solid var(--card-edge);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+}
+.detail-tabs .active { background: var(--leaf); border-color: var(--ink); color: var(--leaf-ink); }
+.guide-head { display: flex; justify-content: space-between; align-items: center; }
+.guide-head h3 { margin: 0; }
+.guide-edit { padding: 6px 4px; font-size: 13px; font-weight: 800; color: var(--cactus); }
+.guide-topic { padding: 10px 0; border-top: 1.5px solid var(--card-edge); }
+.guide-head + .guide-topic { border-top: none; padding-top: 4px; }
+.guide-topic h4 { font-family: 'Fredoka', sans-serif; font-size: 15px; font-weight: 600; }
+.guide-topic p, .guide-note { font-size: 14.5px; font-weight: 600; line-height: 1.45; white-space: pre-line; }
+.guide-note { margin-top: 6px; padding: 10px 12px; border-radius: 12px; background: var(--pot-fill); }
+.guide-sources { margin-top: 10px; font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
+.guide-sources a { color: var(--cactus); }
+.guide-empty { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.guide-empty p { font-weight: 600; color: var(--text-muted); }
+.guide-shared { margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.guide-form textarea, .guide-form select {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--card-edge);
+  border-radius: 16px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  resize: vertical;
+}
+.guide-actions { display: flex; gap: 10px; }
 
 /* === ADD PLANT FORM === */
 .add-plant { max-width: 400px; margin: 0 auto; }

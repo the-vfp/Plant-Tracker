@@ -1,12 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { db } from '../db.js';
 import { buildContext } from '../contextExport.js';
-
-const blobToBase64 = (blob) => new Promise((resolve) => {
-  const reader = new FileReader();
-  reader.onloadend = () => resolve(reader.result);
-  reader.readAsDataURL(blob);
-});
+import { exportBackup, downloadBlob, isStorageProtected, lastBackup, markBackedUp } from '../backup.js';
 
 const base64ToBlob = (dataUrl) => {
   const [header, data] = dataUrl.split(',');
@@ -17,34 +12,22 @@ const base64ToBlob = (dataUrl) => {
   return new Blob([bytes], { type: mime });
 };
 
-const downloadBlob = (blob, filename) => {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-};
-
 export default function Settings() {
   const [shareStatus, setShareStatus] = useState('');
+  const [backedUpAt, setBackedUpAt] = useState(lastBackup);
+  const [storageSafe, setStorageSafe] = useState(null);
+
+  useEffect(() => {
+    isStorageProtected().then(setStorageSafe);
+  }, []);
+
   const exportData = async (includePhotos) => {
-    const plants = await db.plants.toArray();
-    const waterings = await db.waterings.toArray();
-    const notes = await db.notes.toArray();
-
-    let photos = [];
-    if (includePhotos) {
-      const rawPhotos = await db.photos.toArray();
-      photos = await Promise.all(rawPhotos.map(async (p) => ({
-        ...p,
-        blob: await blobToBase64(p.blob),
-        thumbnail: await blobToBase64(p.thumbnail),
-      })));
+    try {
+      await exportBackup(includePhotos);
+      setBackedUpAt(lastBackup());
+    } catch {
+      alert('Export failed. Nothing was changed.');
     }
-
-    const data = JSON.stringify({ plants, waterings, notes, photos }, null, 2);
-    downloadBlob(new Blob([data], { type: 'application/json' }), `plant-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`);
   };
 
   // "Copy for Claude": the same tables as a backup, but written out as a
@@ -94,23 +77,34 @@ export default function Settings() {
         }
         if (!confirm('This will replace all current data. Continue?')) return;
 
-        await db.plants.clear();
-        await db.waterings.clear();
-        await db.notes.clear();
-        await db.photos.clear();
+        // Decode photos before touching the database, so a corrupt backup
+        // fails here, while the current data is still intact.
+        const restoredPhotos = (data.photos || []).map((p) => ({
+          ...p,
+          blob: base64ToBlob(p.blob),
+          thumbnail: base64ToBlob(p.thumbnail),
+        }));
 
-        await db.plants.bulkAdd(data.plants);
-        await db.waterings.bulkAdd(data.waterings);
-        await db.notes.bulkAdd(data.notes);
-
-        if (data.photos && data.photos.length > 0) {
-          const restoredPhotos = data.photos.map((p) => ({
-            ...p,
-            blob: base64ToBlob(p.blob),
-            thumbnail: base64ToBlob(p.thumbnail),
-          }));
+        // One transaction: if any part fails, all of it rolls back and the
+        // existing data survives.
+        await db.transaction('rw', db.plants, db.waterings, db.notes, db.photos, db.careGuides, async () => {
+          await db.plants.clear();
+          await db.waterings.clear();
+          await db.notes.clear();
+          await db.photos.clear();
+          await db.plants.bulkAdd(data.plants);
+          await db.waterings.bulkAdd(data.waterings);
+          await db.notes.bulkAdd(data.notes);
           await db.photos.bulkAdd(restoredPhotos);
-        }
+          // Backups from before care guides don't mention them, so those
+          // leave the guides already here alone.
+          if (data.careGuides) {
+            await db.careGuides.clear();
+            await db.careGuides.bulkAdd(data.careGuides);
+          }
+        });
+        markBackedUp(); // the file just imported is the backup
+        setBackedUpAt(lastBackup());
 
         alert('Data restored successfully!');
       } catch {
@@ -126,6 +120,7 @@ export default function Settings() {
     await db.waterings.clear();
     await db.notes.clear();
     await db.photos.clear();
+    await db.careGuides.clear();
     alert('All data cleared.');
   };
 
@@ -141,6 +136,10 @@ export default function Settings() {
         <div className="settings-buttons" style={{ marginTop: '10px' }}>
           <button className="btn-secondary" onClick={importData}>Import Data</button>
         </div>
+        <p className="settings-status">
+          Last backup: {backedUpAt ? new Date(backedUpAt).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' }) : 'none yet'}
+          {storageSafe !== null && <><br />Storage: {storageSafe ? 'protected' : 'not protected by this browser'}</>}
+        </p>
       </div>
 
       <div className="settings-section">

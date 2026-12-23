@@ -5,9 +5,11 @@ import { NOTE_KIND, ACTION, entryGlyph, cycleFilter, passesFilter } from '../car
 import { CARE_TASKS, buildLastDone, scheduleForPlant, dueLabelShort, activeSnooze, snoozeUntil, snoozeWhen } from '../careSchedule.js';
 import EmojiFilter from './EmojiFilter.jsx';
 import SnoozeSheet from './SnoozeSheet.jsx';
+import MonthAhead from './MonthAhead.jsx';
 import { HELP_URL } from './HeaderActions.jsx';
 import { useNow } from '../useNow.js';
 import { calendarDaysBetween } from '../careStats.js';
+import { backupDue, exportBackup, lastBackup, remindLater } from '../backup.js';
 
 const WEEKDAY = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];const MONTH_ABBR = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
@@ -40,6 +42,12 @@ export default function Home({ tab, onTab: setTab, onSelect, onAdd, onSettings }
   const notes = useLiveQuery(() => db.notes.toArray());
 
   const [selectedDay, setSelectedDay] = useState(null);
+  // Kept for the session so opening a plant and coming back doesn't close it.
+  const [monthOpen, setMonthOpen] = useState(() => sessionStorage.getItem('plants.monthOpen') === '1');
+  const toggleMonth = () => {
+    sessionStorage.setItem('plants.monthOpen', monthOpen ? '0' : '1');
+    setMonthOpen(!monthOpen);
+  };
   const [sheet, setSheet] = useState(null); // { plant, task } while the snooze sheet is open
 
   const photos = useLiveQuery(() => db.photos.toArray());
@@ -202,52 +210,59 @@ export default function Home({ tab, onTab: setTab, onSelect, onAdd, onSettings }
 
       <div className="ledger-week">
         <div className="week-header">
-          <span className="eyebrow">The week ahead</span>
+          <span className="eyebrow">The {monthOpen ? 'month' : 'week'} ahead</span>
+          <button className="ahead-toggle" onClick={toggleMonth}>{monthOpen ? 'Week' : 'Month'}</button>
         </div>
 
-        <div className="week-strip">
-          <div className="week-axis" />
-          {weekDays.map((d, i) => {
-            const dayPlants = scheduledByDay[i];
-            const hasPlants = dayPlants.length > 0;
-            const active = selectedDay === i;
-            return (
-              <button
-                key={i}
-                className={`week-day ${active ? 'active' : ''}`}
-                onClick={() => setSelectedDay(active ? null : i)}
-              >
-                <div className={`day-dot ${hasPlants ? 'filled' : ''}`}>{d.dateNum}</div>
-                <div className="day-label">{d.weekday}</div>
-                <OverflowGlyph plants={dayPlants} />
-              </button>
-            );
-          })}
-        </div>
-
-        {selectedDay !== null && (
-          <div className="week-drawer">
-            <div className="drawer-head">
-              {weekDays[selectedDay].weekday} · {drawerCount(scheduledByDay[selectedDay])}
-            </div>
-            <div className="drawer-pills">
-              {scheduledByDay[selectedDay].length === 0 ? (
-                <div className="drawer-empty">Nothing scheduled.</div>
-              ) : (
-                scheduledByDay[selectedDay].map((p) => (
+        {monthOpen ? (
+          <MonthAhead plants={alivePlants} careMaps={careMaps} now={now} onSelect={onSelect} />
+        ) : (
+          <>
+            <div className="week-strip">
+              <div className="week-axis" />
+              {weekDays.map((d, i) => {
+                const dayPlants = scheduledByDay[i];
+                const hasPlants = dayPlants.length > 0;
+                const active = selectedDay === i;
+                return (
                   <button
-                    key={p.id}
-                    className={`day-pill ${p.snooze ? 'snoozed' : ''}`}
-                    onClick={() => onSelect(p.id)}
+                    key={i}
+                    className={`week-day ${active ? 'active' : ''}`}
+                    onClick={() => setSelectedDay(active ? null : i)}
                   >
-                    <span className="pill-emoji">{p.icon || '🌱'}</span>
-                    {p.name}
-                    {p.snooze && <span className="pill-zz" aria-label="checking back">💤</span>}
+                    <div className={`day-dot ${hasPlants ? 'filled' : ''}`}>{d.dateNum}</div>
+                    <div className="day-label">{d.weekday}</div>
+                    <OverflowGlyph plants={dayPlants} />
                   </button>
-                ))
-              )}
+                );
+              })}
             </div>
-          </div>
+
+            {selectedDay !== null && (
+              <div className="week-drawer">
+                <div className="drawer-head">
+                  {weekDays[selectedDay].weekday} · {drawerCount(scheduledByDay[selectedDay])}
+                </div>
+                <div className="drawer-pills">
+                  {scheduledByDay[selectedDay].length === 0 ? (
+                    <div className="drawer-empty">Nothing scheduled.</div>
+                  ) : (
+                    scheduledByDay[selectedDay].map((p) => (
+                      <button
+                        key={p.id}
+                        className={`day-pill ${p.snooze ? 'snoozed' : ''}`}
+                        onClick={() => onSelect(p.id)}
+                      >
+                        <span className="pill-emoji">{p.icon || '🌱'}</span>
+                        {p.name}
+                        {p.snooze && <span className="pill-zz" aria-label="checking back">💤</span>}
+                      </button>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
 
@@ -270,6 +285,7 @@ export default function Home({ tab, onTab: setTab, onSelect, onAdd, onSettings }
       <div className="ledger-content">
         {tab === 'tend' && (
           <>
+            <BackupReminder now={now} />
             <TendList
               groups={tendGroups}
               onLog={logTask}
@@ -301,6 +317,34 @@ export default function Home({ tab, onTab: setTab, onSelect, onAdd, onSettings }
           onClose={() => setSheet(null)}
         />
       )}
+    </div>
+  );
+}
+
+function BackupReminder({ now }) {
+  const [busy, setBusy] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  if (hidden || !backupDue(now)) return null;
+
+  const last = lastBackup();
+  const save = async () => {
+    setBusy(true);
+    try {
+      await exportBackup(true);
+      setHidden(true);
+    } catch {
+      alert('Backup failed. Nothing was changed.');
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="backup-row">
+      <span className="backup-text">
+        {last ? `Last backup ${calendarDaysBetween(last, now)} days ago` : 'No backup yet'}
+      </span>
+      <button className="backup-save" onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Back up'}</button>
+      <button className="backup-later" onClick={() => { remindLater(); setHidden(true); }} aria-label="Remind me later">✕</button>
     </div>
   );
 }
@@ -643,6 +687,7 @@ function sortPlants(plants, mode) {
 function AllPlantsList({ plants, onSelect, onWater, now }) {
   const [sortMode, setSortMode] = useState('date');
   const [statusFilter, setStatusFilter] = useState('alive');
+  const [query, setQuery] = useState('');
 
   if (plants.length === 0) {
     return (
@@ -660,10 +705,39 @@ function AllPlantsList({ plants, onSelect, onWater, now }) {
         ? p.status === 'dead'
         : p.status !== 'dead'
   );
-  const sorted = sortPlants(visible, sortMode);
+  // Name or type, any order of words: "pothos gold", "lip", "calathea".
+  const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const matched = terms.length
+    ? visible.filter((p) => {
+        const hay = `${p.name} ${p.type || ''}`.toLowerCase();
+        return terms.every((t) => hay.includes(t));
+      })
+    : visible;
+  const sorted = sortPlants(matched, sortMode);
 
   return (
     <div className="all-plants">
+      <div className="plant-search">
+        <span className="plant-search-icon" aria-hidden="true">🔍</span>
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search"
+          aria-label="Search plants by name or type"
+          enterKeyHint="search"
+          autoComplete="off"
+        />
+        {query && (
+          <button
+            className="plant-search-clear"
+            onClick={() => setQuery('')}
+            aria-label="Clear search"
+          >
+            ✕
+          </button>
+        )}
+      </div>
       <div className="sort-bar status-filter">
         {STATUS_FILTERS.map(([k, l]) => (
           <button
@@ -688,7 +762,9 @@ function AllPlantsList({ plants, onSelect, onWater, now }) {
       </div>
       {sorted.length === 0 ? (
         <div className="ledger-empty">
-          {statusFilter === 'resting'
+          {terms.length
+            ? `No plants match “${query.trim()}”.`
+            : statusFilter === 'resting'
             ? 'The graveyard is empty. 🌿'
             : 'No living plants here.'}
         </div>
