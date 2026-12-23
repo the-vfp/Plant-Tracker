@@ -7,7 +7,7 @@
 // the same vocabulary the care log already uses (see careLog.js). No separate
 // logging flow.
 
-import { calendarDaysBetween } from './careStats.js';
+import { calendarDaysBetween, dayKey, startOfDay } from './careStats.js';
 
 // Per-task config. `field` is the per-plant interval (in days). Water always
 // has a schedule (default 7); fert/rotation are opt-in — untracked until the
@@ -95,6 +95,26 @@ export function scheduleForPlant(plant, maps, nowMs = Date.now()) {
         ? interval - calendarDaysBetween(last, nowMs)
         : Number.NEGATIVE_INFINITY;
     out.push({ key: t.key, icon: t.icon, label: t.label, tone: t.tone, emoji: t.emoji, interval, lastDone: last, dueIn, snooze });
+  }
+  return out;
+}
+
+// Every task coming due from today through `endMs`, keyed by local day:
+// { 'YYYY-MM-DD': [{ plant, task, snooze }] }. Overdue and never-done tasks land
+// on today; after that each repeats at its interval. `snooze` marks only the
+// check-back itself, not the repeats that follow it.
+export function upcomingByDay(plants, maps, nowMs, endMs) {
+  const today = startOfDay(nowMs);
+  const horizon = calendarDaysBetween(today, endMs);
+  const out = {};
+  for (const plant of plants) {
+    for (const task of scheduleForPlant(plant, maps, nowMs)) {
+      const start = Math.max(0, task.dueIn);
+      for (let day = start; day <= horizon; day += Math.max(1, task.interval)) {
+        const key = dayKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() + day));
+        (out[key] ||= []).push({ plant, task, snooze: day === start && !!task.snooze });
+      }
+    }
   }
   return out;
 }

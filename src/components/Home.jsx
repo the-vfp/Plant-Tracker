@@ -5,6 +5,7 @@ import { NOTE_KIND, ACTION, entryGlyph, cycleFilter, passesFilter } from '../car
 import { CARE_TASKS, buildLastDone, scheduleForPlant, dueLabelShort, activeSnooze, snoozeUntil, snoozeWhen } from '../careSchedule.js';
 import EmojiFilter from './EmojiFilter.jsx';
 import SnoozeSheet from './SnoozeSheet.jsx';
+import MonthAhead from './MonthAhead.jsx';
 import { HELP_URL } from './HeaderActions.jsx';
 import { useNow } from '../useNow.js';
 import { calendarDaysBetween } from '../careStats.js';
@@ -41,6 +42,12 @@ export default function Home({ tab, onTab: setTab, onSelect, onAdd, onSettings }
   const notes = useLiveQuery(() => db.notes.toArray());
 
   const [selectedDay, setSelectedDay] = useState(null);
+  // Kept for the session so opening a plant and coming back doesn't close it.
+  const [monthOpen, setMonthOpen] = useState(() => sessionStorage.getItem('plants.monthOpen') === '1');
+  const toggleMonth = () => {
+    sessionStorage.setItem('plants.monthOpen', monthOpen ? '0' : '1');
+    setMonthOpen(!monthOpen);
+  };
   const [sheet, setSheet] = useState(null); // { plant, task } while the snooze sheet is open
 
   const photos = useLiveQuery(() => db.photos.toArray());
@@ -203,52 +210,59 @@ export default function Home({ tab, onTab: setTab, onSelect, onAdd, onSettings }
 
       <div className="ledger-week">
         <div className="week-header">
-          <span className="eyebrow">The week ahead</span>
+          <span className="eyebrow">The {monthOpen ? 'month' : 'week'} ahead</span>
+          <button className="ahead-toggle" onClick={toggleMonth}>{monthOpen ? 'Week' : 'Month'}</button>
         </div>
 
-        <div className="week-strip">
-          <div className="week-axis" />
-          {weekDays.map((d, i) => {
-            const dayPlants = scheduledByDay[i];
-            const hasPlants = dayPlants.length > 0;
-            const active = selectedDay === i;
-            return (
-              <button
-                key={i}
-                className={`week-day ${active ? 'active' : ''}`}
-                onClick={() => setSelectedDay(active ? null : i)}
-              >
-                <div className={`day-dot ${hasPlants ? 'filled' : ''}`}>{d.dateNum}</div>
-                <div className="day-label">{d.weekday}</div>
-                <OverflowGlyph plants={dayPlants} />
-              </button>
-            );
-          })}
-        </div>
-
-        {selectedDay !== null && (
-          <div className="week-drawer">
-            <div className="drawer-head">
-              {weekDays[selectedDay].weekday} · {drawerCount(scheduledByDay[selectedDay])}
-            </div>
-            <div className="drawer-pills">
-              {scheduledByDay[selectedDay].length === 0 ? (
-                <div className="drawer-empty">Nothing scheduled.</div>
-              ) : (
-                scheduledByDay[selectedDay].map((p) => (
+        {monthOpen ? (
+          <MonthAhead plants={alivePlants} careMaps={careMaps} now={now} onSelect={onSelect} />
+        ) : (
+          <>
+            <div className="week-strip">
+              <div className="week-axis" />
+              {weekDays.map((d, i) => {
+                const dayPlants = scheduledByDay[i];
+                const hasPlants = dayPlants.length > 0;
+                const active = selectedDay === i;
+                return (
                   <button
-                    key={p.id}
-                    className={`day-pill ${p.snooze ? 'snoozed' : ''}`}
-                    onClick={() => onSelect(p.id)}
+                    key={i}
+                    className={`week-day ${active ? 'active' : ''}`}
+                    onClick={() => setSelectedDay(active ? null : i)}
                   >
-                    <span className="pill-emoji">{p.icon || '🌱'}</span>
-                    {p.name}
-                    {p.snooze && <span className="pill-zz" aria-label="checking back">💤</span>}
+                    <div className={`day-dot ${hasPlants ? 'filled' : ''}`}>{d.dateNum}</div>
+                    <div className="day-label">{d.weekday}</div>
+                    <OverflowGlyph plants={dayPlants} />
                   </button>
-                ))
-              )}
+                );
+              })}
             </div>
-          </div>
+
+            {selectedDay !== null && (
+              <div className="week-drawer">
+                <div className="drawer-head">
+                  {weekDays[selectedDay].weekday} · {drawerCount(scheduledByDay[selectedDay])}
+                </div>
+                <div className="drawer-pills">
+                  {scheduledByDay[selectedDay].length === 0 ? (
+                    <div className="drawer-empty">Nothing scheduled.</div>
+                  ) : (
+                    scheduledByDay[selectedDay].map((p) => (
+                      <button
+                        key={p.id}
+                        className={`day-pill ${p.snooze ? 'snoozed' : ''}`}
+                        onClick={() => onSelect(p.id)}
+                      >
+                        <span className="pill-emoji">{p.icon || '🌱'}</span>
+                        {p.name}
+                        {p.snooze && <span className="pill-zz" aria-label="checking back">💤</span>}
+                      </button>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
 

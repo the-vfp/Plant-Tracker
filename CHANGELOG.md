@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22 — Month Ahead
+- **The week ahead opens into a month.** Tap **Month** to see how many plants need water each day, up to a year out. Tap a day for the list. Fertilizing, rotating and pest control show their own icon on the days they're due
+- Later days assume every task gets done the day it comes due, so the calendar shifts as you log care
+
 ## 2026-12-22 — Safe Keeping
 - **Storage protection.** The app now asks the browser to keep its data for good instead of treating it as clearable. Settings shows whether the browser agreed
 - **Backup reminder** at the top of Tend once your last full backup is 14 days old. **Back up** saves everything, photos included; ✕ hides it for 3 days. Settings shows the date of the last backup
