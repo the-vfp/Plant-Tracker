@@ -78,8 +78,8 @@ export const downloadBlob = (blob, filename) => {
 // An export that leaves photos behind isn't a full backup, so it only resets
 // the reminder when there were no photos to leave.
 export async function exportBackup(includePhotos) {
-  const [plants, waterings, notes, rawPhotos] = await Promise.all([
-    db.plants.toArray(), db.waterings.toArray(), db.notes.toArray(), db.photos.toArray(),
+  const [plants, waterings, notes, careGuides, rawPhotos] = await Promise.all([
+    db.plants.toArray(), db.waterings.toArray(), db.notes.toArray(), db.careGuides.toArray(), db.photos.toArray(),
   ]);
   const photos = includePhotos
     ? await Promise.all(rawPhotos.map(async (p) => ({
@@ -88,7 +88,7 @@ export async function exportBackup(includePhotos) {
         thumbnail: await blobToBase64(p.thumbnail),
       })))
     : [];
-  const data = JSON.stringify({ plants, waterings, notes, photos }, null, 2);
+  const data = JSON.stringify({ plants, waterings, notes, careGuides, photos }, null, 2);
   downloadBlob(
     new Blob([data], { type: 'application/json' }),
     `plant-tracker-backup-${new Date().toLocaleDateString('en-CA')}.json`,

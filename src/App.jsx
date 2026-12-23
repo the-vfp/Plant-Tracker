@@ -50,7 +50,7 @@ export default function App() {
       ) : (
         <main className={`app-main ${view === 'home' ? 'app-main-home' : ''}`}>
           {view === 'home' && <Home tab={screen.tab} onTab={setTab} onSelect={openPlant} onAdd={openAdd} onSettings={openSettings} />}
-          {view === 'detail' && <PlantDetail plantId={selectedPlantId} onEdit={openEdit} onBack={back} onViewGrowth={openGrowth} />}
+          {view === 'detail' && <PlantDetail key={selectedPlantId} plantId={selectedPlantId} tab={screen.tab} onTab={(tab) => replace({ ...screen, tab })} onEdit={openEdit} onBack={back} onViewGrowth={openGrowth} />}
           {view === 'add' && <AddPlant editId={editPlantId} onDone={back} />}
           {view === 'settings' && <Settings />}
         </main>

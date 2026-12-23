@@ -131,3 +131,13 @@ db.version(9).stores({
     if (plant.pestInterval === undefined) plant.pestInterval = null;
   });
 });
+
+// v10: care guides, one per type of plant. Plants point at theirs with guideId,
+// so every pothos shares one. A plant's own rules live on it as careNote.
+db.version(10).stores({
+  plants: '++id, name, icon, type, status, createdAt',
+  waterings: '++id, plantId, date',
+  notes: '++id, plantId, text, date',
+  photos: '++id, plantId, date',
+  careGuides: '++id, name',
+});

@@ -60,6 +60,8 @@ function plantBlock(p, { maps, waterings, notes, photos, now }) {
   const setup = [['Location', p.location], ['pot', p.potSize], ['soil', p.soil]].filter(([, v]) => v);
   if (setup.length) lines.push(`- Setup: ${setup.map(([k, v]) => `${k.toLowerCase()} ${v}`).join(' · ')}`);
 
+  if (p.careNote) lines.push(`- Own care note: ${p.careNote.replace(/\s+/g, ' ')}`);
+
   if (resting) {
     const lived = p.createdAt && p.diedAt ? span(calendarDaysBetween(p.createdAt, p.diedAt)) : null;
     lines.push(`- Resting${p.diedAt ? ` since ${fmtDate(p.diedAt)}` : ''}${lived ? ` · was in the collection ${lived}` : ''}`);

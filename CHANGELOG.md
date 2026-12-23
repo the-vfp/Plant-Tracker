@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-22 — Log and Care
+- **A plant's page now has two tabs.** Log holds the schedule, watering, photos, calendar and notes. Care holds location, pot size and soil, plus the care guide
+- **Care guides** cover light, water and soil, with links to where the advice came from. Plants of the same type share one, so an edit shows up on all of them. Each plant can also have a note of its own
+- Guides are included in backups (adds a `careGuides` table via a v10 migration). Importing an older backup leaves existing guides alone
+
 ## 2026-12-22 — Where It Lives
 - **Location, pot size and soil** on each plant. Add them in Add/Edit Plant; the plant page shows whichever ones are filled in. Locations and soil mixes you've already used are suggested as you type. All three are included in backups and Copy for Claude
 

@@ -1450,6 +1450,47 @@ input {
 .plant-setup dd { flex: 1; text-align: right; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
 .plant-setup .sched-label { flex: none; }
 
+/* Log / Care tabs and the care guide */
+.detail-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.detail-tabs button {
+  flex: 1;
+  padding: 10px;
+  border-radius: 999px;
+  border: 2.5px solid var(--card-edge);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+}
+.detail-tabs .active { background: var(--leaf); border-color: var(--ink); color: var(--leaf-ink); }
+.guide-head { display: flex; justify-content: space-between; align-items: center; }
+.guide-head h3 { margin: 0; }
+.guide-edit { padding: 6px 4px; font-size: 13px; font-weight: 800; color: var(--cactus); }
+.guide-topic { padding: 10px 0; border-top: 1.5px solid var(--card-edge); }
+.guide-head + .guide-topic { border-top: none; padding-top: 4px; }
+.guide-topic h4 { font-family: 'Fredoka', sans-serif; font-size: 15px; font-weight: 600; }
+.guide-topic p, .guide-note { font-size: 14.5px; font-weight: 600; line-height: 1.45; white-space: pre-line; }
+.guide-note { margin-top: 6px; padding: 10px 12px; border-radius: 12px; background: var(--pot-fill); }
+.guide-sources { margin-top: 10px; font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
+.guide-sources a { color: var(--cactus); }
+.guide-empty { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.guide-empty p { font-weight: 600; color: var(--text-muted); }
+.guide-shared { margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.guide-form textarea, .guide-form select {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--card-edge);
+  border-radius: 16px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  resize: vertical;
+}
+.guide-actions { display: flex; gap: 10px; }
+
 /* === ADD PLANT FORM === */
 .add-plant { max-width: 400px; margin: 0 auto; }
 .form-group { margin-bottom: 20px; }

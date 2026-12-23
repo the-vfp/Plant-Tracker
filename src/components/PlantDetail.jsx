@@ -9,6 +9,7 @@ import WateringChart from './WateringChart.jsx';
 import CareCalendar from './CareCalendar.jsx';
 import { useNow } from '../useNow.js';
 import EmojiFilter from './EmojiFilter.jsx';
+import CareTab from './CareTab.jsx';
 
 const NOTE_EMOJIS = [
   { emoji: '🧪', label: 'Fertilizer' },
@@ -20,7 +21,7 @@ const NOTE_EMOJIS = [
   { emoji: '🐛', label: 'Pest control' },
 ];
 
-export default function PlantDetail({ plantId, onEdit, onBack, onViewGrowth }) {
+export default function PlantDetail({ plantId, tab = 'log', onTab, onEdit, onBack, onViewGrowth }) {
   const [noteText, setNoteText] = useState('');
   const [noteEmoji, setNoteEmoji] = useState(null);
   const [customEmojiMode, setCustomEmojiMode] = useState(false);
@@ -196,11 +197,6 @@ export default function PlantDetail({ plantId, onEdit, onBack, onViewGrowth }) {
   };
 
   const isResting = plant.status === 'dead';
-  const setup = [
-    ['📍', 'Location', plant.location],
-    ['🪴', 'Pot size', plant.potSize],
-    ['🟤', 'Soil', plant.soil],
-  ].filter(([, , value]) => value);
   const restingSince = plant.diedAt
     ? new Date(plant.diedAt).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' })
     : null;
@@ -312,6 +308,16 @@ export default function PlantDetail({ plantId, onEdit, onBack, onViewGrowth }) {
         </div>
       </div>
 
+      <div className="detail-tabs">
+        {[['log', 'Log'], ['care', 'Care']].map(([key, label]) => (
+          <button key={key} className={tab === key ? 'active' : ''} aria-pressed={tab === key} onClick={() => onTab(key)}>
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'care' ? <CareTab plant={plant} /> : (
+      <>
       {schedule.length > 0 && (
         <div className="care-schedule">
           <h3>Care schedule</h3>
@@ -324,18 +330,6 @@ export default function PlantDetail({ plantId, onEdit, onBack, onViewGrowth }) {
             </div>
           ))}
         </div>
-      )}
-
-      {setup.length > 0 && (
-        <dl className="care-schedule plant-setup">
-          {setup.map(([icon, label, value]) => (
-            <div key={label} className="sched-row">
-              <span className="sched-icon">{icon}</span>
-              <dt className="sched-label">{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
       )}
 
       {!isResting && (
@@ -451,6 +445,9 @@ export default function PlantDetail({ plantId, onEdit, onBack, onViewGrowth }) {
           filteredChrono.map(renderRow)
         )}
       </div>
+
+      </>
+      )}
 
       {lightboxUrl && <Lightbox src={lightboxUrl} onClose={closeLightbox} />}
     </div>
