@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db.js';
 
 const PLANT_EMOJIS = [
@@ -9,6 +10,9 @@ const PLANT_EMOJIS = [
 export default function AddPlant({ editId, onDone }) {
   const [name, setName] = useState('');
   const [type, setType] = useState('');
+  const [location, setLocation] = useState('');
+  const [potSize, setPotSize] = useState('');
+  const [soil, setSoil] = useState('');
   const [icon, setIcon] = useState('🌱');
   const [customMode, setCustomMode] = useState(false);
   const [wateringInterval, setWateringInterval] = useState('7');
@@ -16,12 +20,19 @@ export default function AddPlant({ editId, onDone }) {
   const [rotateInterval, setRotateInterval] = useState('');
   const [pestInterval, setPestInterval] = useState('');
 
+  // Places and mixes already in use, offered as you type so they stay consistent.
+  const plants = useLiveQuery(() => db.plants.toArray(), [], []);
+  const used = (field) => [...new Set(plants.map((p) => p[field]).filter(Boolean))].sort();
+
   useEffect(() => {
     if (editId) {
       db.plants.get(editId).then((plant) => {
         if (plant) {
           setName(plant.name);
           setType(plant.type || '');
+          setLocation(plant.location || '');
+          setPotSize(plant.potSize || '');
+          setSoil(plant.soil || '');
           const loadedIcon = plant.icon || '🌱';
           setIcon(loadedIcon);
           setCustomMode(!PLANT_EMOJIS.includes(loadedIcon));
@@ -48,6 +59,9 @@ export default function AddPlant({ editId, onDone }) {
     const fields = {
       name: trimmed,
       type: type.trim(),
+      location: location.trim(),
+      potSize: potSize.trim(),
+      soil: soil.trim(),
       icon: finalIcon,
       wateringInterval: interval,
       fertInterval: parseOptional(fertInterval),
@@ -89,6 +103,26 @@ export default function AddPlant({ editId, onDone }) {
           onKeyDown={(e) => e.key === 'Enter' && save()}
         />
       </div>
+
+      <div className="schedule-row">
+        <div className="form-group">
+          <label htmlFor="plant-location">📍 Location</label>
+          <input id="plant-location" type="text" list="used-locations" value={location}
+            onChange={(e) => setLocation(e.target.value)} />
+        </div>
+        <div className="form-group">
+          <label htmlFor="plant-pot">🪴 Pot size</label>
+          <input id="plant-pot" type="text" value={potSize}
+            onChange={(e) => setPotSize(e.target.value)} />
+        </div>
+      </div>
+      <div className="form-group">
+        <label htmlFor="plant-soil">🟤 Soil</label>
+        <input id="plant-soil" type="text" list="used-soils" value={soil}
+          onChange={(e) => setSoil(e.target.value)} />
+      </div>
+      <datalist id="used-locations">{used('location').map((v) => <option key={v} value={v} />)}</datalist>
+      <datalist id="used-soils">{used('soil').map((v) => <option key={v} value={v} />)}</datalist>
 
       <div className="form-section-label">Care schedule</div>
 

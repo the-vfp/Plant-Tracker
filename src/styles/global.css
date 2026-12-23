@@ -1446,6 +1446,10 @@ input {
 }
 .delete-note-btn:hover { color: var(--danger); }
 
+/* Location, pot size and soil on the plant page */
+.plant-setup dd { flex: 1; text-align: right; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.plant-setup .sched-label { flex: none; }
+
 /* === ADD PLANT FORM === */
 .add-plant { max-width: 400px; margin: 0 auto; }
 .form-group { margin-bottom: 20px; }

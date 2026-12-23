@@ -196,6 +196,11 @@ export default function PlantDetail({ plantId, onEdit, onBack, onViewGrowth }) {
   };
 
   const isResting = plant.status === 'dead';
+  const setup = [
+    ['📍', 'Location', plant.location],
+    ['🪴', 'Pot size', plant.potSize],
+    ['🟤', 'Soil', plant.soil],
+  ].filter(([, , value]) => value);
   const restingSince = plant.diedAt
     ? new Date(plant.diedAt).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' })
     : null;
@@ -319,6 +324,18 @@ export default function PlantDetail({ plantId, onEdit, onBack, onViewGrowth }) {
             </div>
           ))}
         </div>
+      )}
+
+      {setup.length > 0 && (
+        <dl className="care-schedule plant-setup">
+          {setup.map(([icon, label, value]) => (
+            <div key={label} className="sched-row">
+              <span className="sched-icon">{icon}</span>
+              <dt className="sched-label">{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
       )}
 
       {!isResting && (

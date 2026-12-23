@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-22 — Where It Lives
+- **Location, pot size and soil** on each plant. Add them in Add/Edit Plant; the plant page shows whichever ones are filled in. Locations and soil mixes you've already used are suggested as you type. All three are included in backups and Copy for Claude
+
 ## 2026-12-22 — Month Ahead
 - **The week ahead opens into a month.** Tap **Month** to see how many plants need water each day, up to a year out. Tap a day for the list. Fertilizing, rotating and pest control show their own icon on the days they're due
 - Later days assume every task gets done the day it comes due, so the calendar shifts as you log care
