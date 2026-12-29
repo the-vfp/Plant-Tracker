@@ -13,6 +13,7 @@ export default function AddPlant({ editId, onDone }) {
   const [location, setLocation] = useState('');
   const [potSize, setPotSize] = useState('');
   const [soil, setSoil] = useState('');
+  const [source, setSource] = useState('');
   const [icon, setIcon] = useState('🌱');
   const [customMode, setCustomMode] = useState(false);
   const [wateringInterval, setWateringInterval] = useState('7');
@@ -20,7 +21,7 @@ export default function AddPlant({ editId, onDone }) {
   const [rotateInterval, setRotateInterval] = useState('');
   const [pestInterval, setPestInterval] = useState('');
 
-  // Places and mixes already in use, offered as you type so they stay consistent.
+  // Places, mixes and shops already in use, offered as you type so they stay consistent.
   const plants = useLiveQuery(() => db.plants.toArray(), [], []);
   const used = (field) => [...new Set(plants.map((p) => p[field]).filter(Boolean))].sort();
 
@@ -33,6 +34,7 @@ export default function AddPlant({ editId, onDone }) {
           setLocation(plant.location || '');
           setPotSize(plant.potSize || '');
           setSoil(plant.soil || '');
+          setSource(plant.source || '');
           const loadedIcon = plant.icon || '🌱';
           setIcon(loadedIcon);
           setCustomMode(!PLANT_EMOJIS.includes(loadedIcon));
@@ -62,6 +64,7 @@ export default function AddPlant({ editId, onDone }) {
       location: location.trim(),
       potSize: potSize.trim(),
       soil: soil.trim(),
+      source: source.trim(),
       icon: finalIcon,
       wateringInterval: interval,
       fertInterval: parseOptional(fertInterval),
@@ -121,8 +124,14 @@ export default function AddPlant({ editId, onDone }) {
         <input id="plant-soil" type="text" list="used-soils" value={soil}
           onChange={(e) => setSoil(e.target.value)} />
       </div>
+      <div className="form-group">
+        <label htmlFor="plant-source">🛍️ Where I got it</label>
+        <input id="plant-source" type="text" list="used-sources" value={source}
+          onChange={(e) => setSource(e.target.value)} />
+      </div>
       <datalist id="used-locations">{used('location').map((v) => <option key={v} value={v} />)}</datalist>
       <datalist id="used-soils">{used('soil').map((v) => <option key={v} value={v} />)}</datalist>
+      <datalist id="used-sources">{used('source').map((v) => <option key={v} value={v} />)}</datalist>
 
       <div className="form-section-label">Care schedule</div>
 

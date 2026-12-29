@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-28 — Where It Came From
+- **Where I got it** on each plant, in Add/Edit Plant only. Places you've already entered are suggested as you type, and it's included in backups
+
 ## 2026-12-22 — Log and Care
 - **A plant's page now has two tabs.** Log holds the schedule, watering, photos, calendar and notes. Care holds location, pot size and soil, plus the care guide
 - **Care guides** cover light, water and soil, with links to where the advice came from. Plants of the same type share one, so an edit shows up on all of them. Each plant can also have a note of its own
