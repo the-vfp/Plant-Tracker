@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRemembered } from '../useScreenHistory.js';
 import { CARE_TASKS, upcomingByDay } from '../careSchedule.js';
 import { startOfDay, dayKey } from '../careStats.js';
 
@@ -31,8 +31,8 @@ function summary(items) {
 export default function MonthAhead({ plants, careMaps, now, onSelect }) {
   const today = startOfDay(now);
   const todayKey = dayKey(today);
-  const [offset, setOffset] = useState(0);
-  const [selected, setSelected] = useState(todayKey);
+  const [offset, setOffset] = useRemembered('month.offset', 0);
+  const [selected, setSelected] = useRemembered('month.day', todayKey);
 
   const first = new Date(today.getFullYear(), today.getMonth() + offset, 1);
   const last = new Date(first.getFullYear(), first.getMonth() + 1, 0);

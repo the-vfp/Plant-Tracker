@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29 — Year in Review
+- **✨ Year in Review**, from the new button on the home header. Total waterings, thirstiest plant, the camel, biggest day, longest streak, night owl waterings, most talked about, most photographed, how many plants there were through the year (with headstones), and where they came from. Arrows move between years
+- **Superlatives and Big moments** are written by hand: add, edit or delete them on the page. They live in a new `yearbook` table (v11) and are included in backups. Importing an older backup leaves them alone
+- **Back returns to the same spot in the list.** All plants, the Care log and Tend keep their scroll position, along with the search, sort and filters that were on. The scroll position and those settings are saved on each screen's history entry (`useRemembered()` in `useScreenHistory.js`)
+- **Saving a new plant opens its page.** Back from there goes to the list
+
 ## 2026-12-28 — Where It Came From
 - **Where I got it** on each plant, in Add/Edit Plant only. Places you've already entered are suggested as you type, and it's included in backups
 
