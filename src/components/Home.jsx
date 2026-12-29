@@ -7,6 +7,7 @@ import EmojiFilter from './EmojiFilter.jsx';
 import SnoozeSheet from './SnoozeSheet.jsx';
 import MonthAhead from './MonthAhead.jsx';
 import { HELP_URL } from './HeaderActions.jsx';
+import { useRemembered } from '../useScreenHistory.js';
 import { useNow } from '../useNow.js';
 import { calendarDaysBetween } from '../careStats.js';
 import { backupDue, exportBackup, lastBackup, remindLater } from '../backup.js';
@@ -36,12 +37,12 @@ function getISOWeek(date) {
   return 1 + Math.ceil((firstThursday - d) / 604800000);
 }
 
-export default function Home({ tab, onTab: setTab, onSelect, onAdd, onSettings }) {
+export default function Home({ tab, onTab: setTab, onSelect, onAdd, onSettings, onYear }) {
   const plants = useLiveQuery(() => db.plants.toArray());
   const waterings = useLiveQuery(() => db.waterings.toArray());
   const notes = useLiveQuery(() => db.notes.toArray());
 
-  const [selectedDay, setSelectedDay] = useState(null);
+  const [selectedDay, setSelectedDay] = useRemembered('home.day', null);
   // Kept for the session so opening a plant and coming back doesn't close it.
   const [monthOpen, setMonthOpen] = useState(() => sessionStorage.getItem('plants.monthOpen') === '1');
   const toggleMonth = () => {
@@ -194,6 +195,9 @@ export default function Home({ tab, onTab: setTab, onSelect, onAdd, onSettings }
         >
           ?
         </a>
+        <button className="ledger-year" onClick={onYear} aria-label="Year in review" title="Year in review">
+          ✨
+        </button>
         <button
           className="ledger-settings"
           onClick={onSettings}
@@ -559,8 +563,8 @@ function formatFeedDate(dateStr) {
 const FEED_PAGE_SIZE = 20;
 
 function CareFeed({ feed, plantById, onSelect }) {
-  const [filters, setFilters] = useState({});
-  const [visible, setVisible] = useState(FEED_PAGE_SIZE);
+  const [filters, setFilters] = useRemembered('feed.filters', {});
+  const [visible, setVisible] = useRemembered('feed.visible', FEED_PAGE_SIZE);
   const sentinelRef = useRef(null);
 
   // Distinct glyphs present, newest-first (feed is already sorted), for the chips.
@@ -599,7 +603,7 @@ function CareFeed({ feed, plantById, onSelect }) {
     );
     observer.observe(sentinelRef.current);
     return () => observer.disconnect();
-  }, [visible, shown.length]);
+  }, [visible, shown.length, setVisible]);
 
   if (feed.length === 0) {
     return <div className="ledger-empty">No care logged yet.</div>;
@@ -685,9 +689,9 @@ function sortPlants(plants, mode) {
 }
 
 function AllPlantsList({ plants, onSelect, onWater, now }) {
-  const [sortMode, setSortMode] = useState('date');
-  const [statusFilter, setStatusFilter] = useState('alive');
-  const [query, setQuery] = useState('');
+  const [sortMode, setSortMode] = useRemembered('all.sort', 'date');
+  const [statusFilter, setStatusFilter] = useRemembered('all.status', 'alive');
+  const [query, setQuery] = useRemembered('all.query', '');
 
   if (plants.length === 0) {
     return (

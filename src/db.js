@@ -141,3 +141,14 @@ db.version(10).stores({
   photos: '++id, plantId, date',
   careGuides: '++id, name',
 });
+
+// v11: the hand-written half of Year in review. kind is 'award' (a superlative
+// given to a plant) or 'moment' (a dated line on the year's timeline).
+db.version(11).stores({
+  plants: '++id, name, icon, type, status, createdAt',
+  waterings: '++id, plantId, date',
+  notes: '++id, plantId, text, date',
+  photos: '++id, plantId, date',
+  careGuides: '++id, name',
+  yearbook: '++id, year',
+});

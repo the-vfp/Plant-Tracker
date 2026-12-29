@@ -7,7 +7,7 @@ const PLANT_EMOJIS = [
   '🌴', '🌸', '🌻', '🪻',
 ];
 
-export default function AddPlant({ editId, onDone }) {
+export default function AddPlant({ editId, onDone, onAdded }) {
   const [name, setName] = useState('');
   const [type, setType] = useState('');
   const [location, setLocation] = useState('');
@@ -74,10 +74,10 @@ export default function AddPlant({ editId, onDone }) {
 
     if (editId) {
       await db.plants.update(editId, fields);
+      onDone();
     } else {
-      await db.plants.add({ ...fields, createdAt: new Date().toISOString() });
+      onAdded(await db.plants.add({ ...fields, createdAt: new Date().toISOString() }));
     }
-    onDone();
   };
 
   return (

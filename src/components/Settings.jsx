@@ -87,7 +87,7 @@ export default function Settings() {
 
         // One transaction: if any part fails, all of it rolls back and the
         // existing data survives.
-        await db.transaction('rw', db.plants, db.waterings, db.notes, db.photos, db.careGuides, async () => {
+        await db.transaction('rw', db.plants, db.waterings, db.notes, db.photos, db.careGuides, db.yearbook, async () => {
           await db.plants.clear();
           await db.waterings.clear();
           await db.notes.clear();
@@ -96,11 +96,15 @@ export default function Settings() {
           await db.waterings.bulkAdd(data.waterings);
           await db.notes.bulkAdd(data.notes);
           await db.photos.bulkAdd(restoredPhotos);
-          // Backups from before care guides don't mention them, so those
-          // leave the guides already here alone.
+          // Backups from before care guides or the yearbook don't mention them,
+          // so those leave what's already here alone.
           if (data.careGuides) {
             await db.careGuides.clear();
             await db.careGuides.bulkAdd(data.careGuides);
+          }
+          if (data.yearbook) {
+            await db.yearbook.clear();
+            await db.yearbook.bulkAdd(data.yearbook);
           }
         });
         markBackedUp(); // the file just imported is the backup
@@ -121,6 +125,7 @@ export default function Settings() {
     await db.notes.clear();
     await db.photos.clear();
     await db.careGuides.clear();
+    await db.yearbook.clear();
     alert('All data cleared.');
   };
 
